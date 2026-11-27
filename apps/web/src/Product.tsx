@@ -416,7 +416,7 @@ export default function ProductApp() {
   else if (/^\/school\/students\/.+/.test(path))
     content = <StudentProfilePage id={path.split("/")[3]} />;
   else if (path === "/school/cases") content = <Cases />;
-  else if (path === "/school/students") content = <Students me={me} />;
+  else if (path === "/school/students") content = <Students me={me} pilot={boot.pilot_enabled === true} />;
   else if (path === "/school/followups") content = <Followups />;
   else if (path === "/school/calendar") content = <Calendar me={me} />;
   else if (path === "/school/administration")
@@ -1020,7 +1020,7 @@ function InvitationResult({ value }: { value: R }) {
     </div>
   );
 }
-function Students({ me }: { me: R }) {
+function Students({ me, pilot }: { me: R; pilot?: boolean }) {
   const list = useData(S + "/students"),
     classes = useData(S + "/classrooms"),
     accounts = useData(S + "/accounts");
@@ -1181,13 +1181,17 @@ function Students({ me }: { me: R }) {
                 <input type="checkbox" name="minor" defaultChecked /> Requiere
                 autorización de responsable y asentimiento
               </label>
-              <label className="p-check">
-                <input type="checkbox" name="is_test" defaultChecked />{" "}
-                Identidad ficticia para evaluar el producto
-              </label>
-              <Note>
-                Crear una cuenta real no habilita la captación del piloto.
-              </Note>
+              {!pilot && (
+                <>
+                  <label className="p-check">
+                    <input type="checkbox" name="is_test" defaultChecked />{" "}
+                    Identidad ficticia para evaluar el producto
+                  </label>
+                  <Note>
+                    Crear una cuenta real no habilita la captación del piloto.
+                  </Note>
+                </>
+              )}
             </Form>
           )}
         </Modal>
@@ -1230,14 +1234,16 @@ function Students({ me }: { me: R }) {
                 required
                 rows={8}
                 placeholder={
-                  "name,minor,guardian_channel\nEstudiante de prueba,true,Entrega presencial"
+                  "name,minor,guardian_channel\nNombre del estudiante,true,Entrega presencial"
                 }
               />
             </label>
-            <label className="p-check">
-              <input type="checkbox" name="is_test" defaultChecked /> Todas son
-              cuentas ficticias de prueba
-            </label>
+            {!pilot && (
+              <label className="p-check">
+                <input type="checkbox" name="is_test" defaultChecked /> Todas
+                son cuentas ficticias de prueba
+              </label>
+            )}
           </Form>
         </Modal>
       )}
